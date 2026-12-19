@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY-monay</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10151d;color:#f4f6fa;
+ font-family:Arial,sans-serif;padding:20px;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#5dd6b0;font-size:26px}
+.sub{color:#9ba8b8}
+.card{
+ background:#1b2532;border:1px solid #2b394a;
+ border-radius:16px;padding:20px;margin:18px 0;
+}
+.balance{font-size:32px;color:#5dd6b0;font-weight:bold;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#202e3d;padding:15px;border-radius:12px}
+.stat strong{display:block;margin-top:10px;font-size:20px}
+label{display:block;margin:14px 0 7px}
+input,select,button{
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid #39485a;background:#101923;
+ color:white;font-size:16px;
+}
+button{background:#26b991;border:0;color:#071b17;font-weight:bold;margin-top:14px}
+.item{padding:12px;border-bottom:1px solid #39485a;display:flex;justify-content:space-between}
+.income{color:#5dd6b0}
+.expense{color:#ff8585}
+footer{text-align:center;color:#8995a5;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <h1>MY-monay</h1>
+  <div class="sub">إدارة أموالك بذكاء</div>
+ </div>
+ <div>💎</div>
+</header>
+
+<div class="card">
+ <div class="sub">الرصيد الحالي</div>
+ <div class="balance" id="balance">0 DZD</div>
+ <div class="sub">ملخص حسابك المالي</div>
+</div>
+
+<div class="grid">
+ <div class="stat">
+  <span>إجمالي المداخيل</span>
+  <strong class="income" id="income">0</strong>
+ </div>
+ <div class="stat">
+  <span>إجمالي المصاريف</span>
+  <strong class="expense" id="expenses">0</strong>
+ </div>
+</div>
+
+<div class="card">
+ <h3>➕ إضافة عملية مالية</h3>
+ <label>نوع العملية</label>
+ <select id="type">
+  <option value="income">مدخول</option>
+  <option value="expense">مصروف</option>
+ </select>
+
+ <label>المبلغ (DZD)</label>
+ <input id="amount" type="number" min="1" placeholder="أدخل المبلغ">
+
+ <label>الوصف</label>
+ <input id="description" placeholder="مثلاً: راتب أو مشتريات">
+
+ <button onclick="addTransaction()">حفظ العملية</button>
+</div>
+
+<div class="card">
+ <h3>📋 آخر العمليات</h3>
+ <div id="transactions">لا توجد عمليات حتى الآن</div>
+</div>
+
+<footer>MY-monay © 2026</footer>
+
+<script>
+let transactions = JSON.parse(localStorage.getItem("myMoneyTransactions") || "[]");
+
+function save(){
+ localStorage.setItem("myMoneyTransactions",JSON.stringify(transactions));
+ render();
+}
+
+function addTransaction(){
+ const type=document.getElementById("type").value;
+ const amount=Number(document.getElementById("amount").value);
+ const description=document.getElementById("description").value.trim();
+
+ if(!Number.isFinite(amount)||amount<=0){
+  alert("أدخل مبلغاً صحيحاً");
+  return;
+ }
+ if(!description){
+  alert("أدخل وصف العملية");
+  return;
+ }
+
+ transactions.unshift({type,amount,description,date:new Date().toLocaleDateString("ar-DZ")});
+ document.getElementById("amount").value="";
+ document.getElementById("description").value="";
+ save();
+}
+
+function render(){
+ let income=0,expenses=0;
+ transactions.forEach(t=>{
+  if(t.type==="income") income+=t.amount;
+  else expenses+=t.amount;
+ });
+
+ document.getElementById("balance").textContent=(income-expenses).toLocaleString()+" DZD";
+ document.getElementById("income").textContent=income.toLocaleString()+" DZD";
+ document.getElementById("expenses").textContent=expenses.toLocaleString()+" DZD";
+
+ const list=document.getElementById("transactions");
+ list.innerHTML="";
+
+ if(!transactions.length){
+  list.textContent="لا توجد عمليات حتى الآن";
+  return;
+ }
+
+ transactions.forEach(t=>{
+  const div=document.createElement("div");
+  div.className="item";
+  const name=document.createElement("span");
+  name.textContent=t.description+" • "+t.date;
+  const value=document.createElement("strong");
+  value.className=t.type;
+  value.textContent=(t.type==="income"?"+":"-")+t.amount.toLocaleString()+" DZD";
+  div.append(name,value);
+  list.appendChild(div);
+ });
+}
+
+render();
+</script>
+</body>
+</html>
+
+HTML
